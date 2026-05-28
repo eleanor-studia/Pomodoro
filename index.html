@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Studia Pomodoro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#111111;font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;}
+#app{width:100%;max-width:480px;padding-bottom:3rem;}
+
+.header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 1.5rem 0;}
+.logo{display:inline-block;background:#C6FF33;color:#111111;font-size:13px;font-weight:900;letter-spacing:-0.02em;padding:5px 10px;border-radius:6px;line-height:1;}
+.settings-btn{background:none;border:1.5px solid #2A2A2A;border-radius:999px;cursor:pointer;color:#666;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:6px 14px;font-family:inherit;display:flex;align-items:center;gap:6px;transition:all 0.15s;}
+.settings-btn:hover{border-color:#C6FF33;color:#C6FF33;}
+
+.settings-panel{margin:1rem 1.5rem;background:#1C1C1C;border-radius:16px;border:1.5px solid #2A2A2A;padding:1.25rem;display:none;}
+.settings-panel.open{display:block;}
+.settings-title{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#666;margin-bottom:14px;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;font-weight:600;color:#FAFAF7;}
+.stepper{display:flex;align-items:center;gap:8px;}
+.step-btn{width:30px;height:30px;border-radius:999px;border:1.5px solid #2A2A2A;background:none;cursor:pointer;color:#C6FF33;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.step-btn:hover{background:#C6FF33;color:#111;}
+.step-val{width:28px;text-align:center;font-size:14px;font-weight:700;color:#FAFAF7;}
+.settings-actions{display:flex;gap:8px;margin-top:16px;}
+.btn-save{flex:1;background:#C6FF33;border:none;border-radius:999px;padding:10px;font-size:13px;font-weight:700;color:#111;cursor:pointer;font-family:inherit;}
+.btn-save:hover{background:#AFE71C;}
+.btn-cancel{flex:1;background:none;border:1.5px solid #2A2A2A;border-radius:999px;padding:10px;font-size:13px;font-weight:700;color:#FAFAF7;cursor:pointer;font-family:inherit;}
+
+.tabs{display:flex;gap:8px;justify-content:center;padding:1.25rem 1.5rem 0;}
+.tab{padding:7px 18px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid #2A2A2A;background:none;color:#666;font-family:inherit;transition:all 0.15s;letter-spacing:-0.01em;}
+.tab.active-focus{background:#C6FF33;color:#111;border-color:#C6FF33;}
+.tab.active-break{background:#4F44E0;color:#fff;border-color:#4F44E0;}
+
+.ring-wrap{position:relative;width:240px;margin:1.75rem auto 0;}
+.ring-wrap svg{display:block;}
+.time-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:100%;}
+.time-digits{font-size:48px;font-weight:900;letter-spacing:-0.04em;color:#FAFAF7;line-height:1;}
+.time-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#666;margin-top:6px;}
+
+.controls{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:1.75rem;}
+.ctrl-btn{width:44px;height:44px;border-radius:999px;border:1.5px solid #2A2A2A;background:none;cursor:pointer;color:#666;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.ctrl-btn:hover{border-color:#C6FF33;color:#C6FF33;}
+.play-btn{width:72px;height:72px;border-radius:999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.play-focus{background:#C6FF33;color:#111;box-shadow:0 0 24px #C6FF3355;}
+.play-focus:hover{background:#AFE71C;}
+.play-break{background:#4F44E0;color:#fff;box-shadow:0 0 24px #4F44E055;}
+.play-break:hover{background:#3D34C0;}
+
+.divider{border:none;border-top:1px solid #2A2A2A;margin:1.75rem 1.5rem 0;}
+
+.sessions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:1.5rem;}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.dot{width:10px;height:10px;border-radius:50%;background:#2A2A2A;transition:background 0.3s;}
+.dot.done{background:#C6FF33;}
+.sessions-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#666;}
+.xp-badge{display:none;align-items:center;background:#4F44E0;color:#fff;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;}
+.xp-badge.show{display:flex;animation:popIn 0.3s ease;}
+@keyframes popIn{from{transform:scale(0.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+.break-nudge{display:none;font-size:12px;font-weight:700;padding:5px 16px;border-radius:999px;background:#3D4A1A;color:#C6FF33;}
+.break-nudge.show{display:inline-block;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="header">
+    <div class="logo">STUDIA</div>
+    <button class="settings-btn" onclick="toggleSettings()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Customise
+    </button>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <p class="settings-title">Timer durations (minutes)</p>
+    <div class="settings-row"><span>Focus</span><div class="stepper"><button class="step-btn" onclick="adjustTemp('focus',-1)">−</button><span class="step-val" id="t-focus">25</span><button class="step-btn" onclick="adjustTemp('focus',1)">+</button></div></div>
+    <div class="settings-row"><span>Short break</span><div class="stepper"><button class="step-btn" onclick="adjustTemp('short',-1)">−</button><span class="step-val" id="t-short">5</span><button class="step-btn" onclick="adjustTemp('short',1)">+</button></div></div>
+    <div class="settings-row"><span>Long break</span><div class="stepper"><button class="step-btn" onclick="adjustTemp('long',-1)">−</button><span class="step-val" id="t-long">15</span><button class="step-btn" onclick="adjustTemp('long',1)">+</button></div></div>
+    <div class="settings-actions">
+      <button class="btn-save" onclick="saveSettings()">Save</button>
+      <button class="btn-cancel" onclick="toggleSettings()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active-focus" id="tab-0" onclick="switchMode(0)">Focus</button>
+    <button class="tab" id="tab-1" onclick="switchMode(1)">Short break</button>
+    <button class="tab" id="tab-2" onclick="switchMode(2)">Long break</button>
+  </div>
+
+  <div class="ring-wrap">
+    <svg width="240" height="240" viewBox="0 0 240 240">
+      <circle id="ring-track" cx="120" cy="120" r="96" fill="none" stroke="#3D4A1A" stroke-width="6"/>
+      <circle id="ring-fill" cx="120" cy="120" r="96" fill="none" stroke="#C6FF33" stroke-width="6"
+        stroke-linecap="round" transform="rotate(-90 120 120)"
+        style="transition:stroke-dasharray 0.4s ease;"/>
+    </svg>
+    <div class="time-display">
+      <div class="time-digits" id="time-display">25:00</div>
+      <div class="time-label" id="mode-label">Focus</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="resetTimer()" aria-label="Reset">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+    </button>
+    <button class="play-btn play-focus" id="play-btn" onclick="togglePlay()" aria-label="Start">
+      <svg id="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    </button>
+    <button class="ctrl-btn" onclick="removeSession()" aria-label="Remove session">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="sessions">
+    <div class="dots" id="dots"></div>
+    <span class="sessions-label" id="sessions-label">0 sessions completed</span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;">
+      <span class="xp-badge" id="xp-badge">+50 XP ↑</span>
+      <span class="break-nudge" id="break-nudge">Time for a long break!</span>
+    </div>
+  </div>
+
+</div>
+<script>
+  const MODES=[{key:'focus',label:'Focus'},{key:'short',label:'Short break'},{key:'long',label:'Long break'}];
+  const CIRC=2*Math.PI*96;
+  let customTimes={focus:25,short:5,long:15},tempTimes={focus:25,short:5,long:15};
+  let modeIdx=0,secsLeft=25*60,running=false,sessions=0,timer=null,audioCtx=null;
+
+  function pad(n){return String(n).padStart(2,'0');}
+  function totalSecs(){return customTimes[MODES[modeIdx].key]*60;}
+  function updateRing(){document.getElementById('ring-fill').style.strokeDasharray=`${CIRC*(secsLeft/totalSecs())} ${CIRC}`;}
+  function updateDisplay(){
+    document.getElementById('time-display').textContent=`${pad(Math.floor(secsLeft/60))}:${pad(secsLeft%60)}`;
+    document.getElementById('mode-label').textContent=MODES[modeIdx].label;
+    updateRing();
+  }
+  function updateTabs(){
+    MODES.forEach((m,i)=>{
+      const t=document.getElementById(`tab-${i}`);
+      t.className='tab';
+      if(i===modeIdx)t.classList.add(i===0?'active-focus':'active-break');
+    });
+    const rf=document.getElementById('ring-fill'),rt=document.getElementById('ring-track'),pb=document.getElementById('play-btn');
+    if(modeIdx===0){rf.setAttribute('stroke','#C6FF33');rt.setAttribute('stroke','#3D4A1A');pb.className='play-btn play-focus';}
+    else{rf.setAttribute('stroke','#4F44E0');rt.setAttribute('stroke','#1E1B4B');pb.className='play-btn play-break';}
+  }
+  function updatePlayIcon(){
+    document.getElementById('play-icon').innerHTML=running
+      ?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+      :'<polygon points="5 3 19 12 5 21 5 3"/>';
+  }
+  function renderDots(){
+    const total=Math.max(4,sessions+(sessions%4===0?0:4-sessions%4));
+    const wrap=document.getElementById('dots');
+    wrap.innerHTML='';
+    for(let i=0;i<total;i++){const d=document.createElement('div');d.className='dot'+(i<sessions?' done':'');wrap.appendChild(d);}
+    document.getElementById('sessions-label').textContent=`${sessions} ${sessions===1?'session':'sessions'} completed`;
+    document.getElementById('break-nudge').className='break-nudge'+(sessions>0&&sessions%4===0?' show':'');
+  }
+  function showXP(){const b=document.getElementById('xp-badge');b.className='xp-badge show';setTimeout(()=>{b.className='xp-badge';},2500);}
+  function playBell(){
+    try{
+      if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.frequency.value=880;osc.type='sine';
+      gain.gain.setValueAtTime(0.4,audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+1.2);
+      osc.start();osc.stop(audioCtx.currentTime+1.2);
+    }catch(e){}
+  }
+  function tick(){
+    if(secsLeft<=1){secsLeft=0;running=false;clearInterval(timer);updateDisplay();updatePlayIcon();playBell();if(modeIdx===0){sessions++;renderDots();showXP();}return;}
+    secsLeft--;updateDisplay();
+  }
+  function togglePlay(){running=!running;if(running){timer=setInterval(tick,1000);}else{clearInterval(timer);}updatePlayIcon();}
+  function resetTimer(){running=false;clearInterval(timer);secsLeft=totalSecs();updateDisplay();updatePlayIcon();}
+  function switchMode(idx){modeIdx=idx;running=false;clearInterval(timer);secsLeft=totalSecs();updateDisplay();updateTabs();updatePlayIcon();renderDots();}
+  function removeSession(){if(modeIdx===0&&sessions>0){sessions--;renderDots();}}
+  function toggleSettings(){
+    const p=document.getElementById('settingsPanel');
+    if(p.classList.toggle('open')){tempTimes={...customTimes};['focus','short','long'].forEach(k=>{document.getElementById(`t-${k}`).textContent=tempTimes[k];});}
+  }
+  function adjustTemp(key,delta){tempTimes[key]=Math.min(90,Math.max(1,tempTimes[key]+delta));document.getElementById(`t-${key}`).textContent=tempTimes[key];}
+  function saveSettings(){customTimes={...tempTimes};secsLeft=totalSecs();running=false;clearInterval(timer);updateDisplay();updatePlayIcon();document.getElementById('settingsPanel').classList.remove('open');}
+
+  updateDisplay();updateTabs();renderDots();
+</script>
+</body>
+</html>
